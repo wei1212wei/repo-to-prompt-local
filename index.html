@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="NJHihOPoxhMgjlM20nKs-5L0byli69e051ekLOflWjM" />
+  <title>Repo2Prompt Local — Free Browser-Local Codebase-to-XML Prompt Packer &amp; Secret Redactor</title>
+  <meta name="description" content="Pack any local project folder into a clean XML or Markdown prompt for Claude, ChatGPT, Gemini, and Cursor — 100% in your browser with zero uploads. Auto-ignores node_modules/.git, shows per-file token usage, and redacts API keys & .env secrets locally." />
+  <link rel="canonical" href="https://wei1212wei.github.io/repo-to-prompt-local/" />
+  <meta property="og:title" content="Repo2Prompt Local — Zero-Upload Browser Codebase-to-XML Packer" />
+  <meta property="og:description" content="Select a local folder in your browser, filter bloated files by token count, auto-redact API keys & .env secrets, and copy clean XML for Claude/ChatGPT/Gemini." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://wei1212wei.github.io/repo-to-prompt-local/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Repo2Prompt Local — Browser-Local Codebase-to-XML Packer",
+    "url": "https://wei1212wei.github.io/repo-to-prompt-local/",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Any",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+  <style>
+    :root { --bg:#0b1120; --surface:#111827; --card:#1e293b; --ink:#f8fafc; --muted:#94a3b8; --border:#334155; --accent:#14b8a6; --amber:#f59e0b; --rose:#f43f5e; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Inter",sans-serif; background:var(--bg); color:var(--ink); line-height:1.55; }
+    .topbar { background:#020617; border-bottom:1px solid #1e293b; padding:10px 16px; font-size:13px; }
+    .topbar-inner { max-width:1240px; margin:0 auto; display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 16px; align-items:center; }
+    .topbar a { color:#cbd5e1; text-decoration:none; font-weight:600; margin-right:12px; }
+    .topbar a:hover, .topbar a.active { color:#5eead4; }
+    .wrap { max-width:1240px; margin:0 auto; padding:24px 16px 60px; }
+    .badge { display:inline-block; background:#134e4a; color:#5eead4; border:1px solid #0f766e; font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px; margin-bottom:10px; }
+    h1 { margin:0 0 8px; font-size:clamp(24px,3.5vw,33px); letter-spacing:-0.02em; }
+    .sub { margin:0 0 18px; color:var(--muted); max-width:860px; font-size:15px; }
+    .grid { display:grid; grid-template-columns:440px 1fr; gap:20px; align-items:start; }
+    @media (max-width:960px) { .grid { grid-template-columns:1fr; } }
+    .panel { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:18px 20px; margin-bottom:16px; }
+    .panel h2 { margin:0 0 10px; font-size:15.5px; color:#5eead4; }
+    .drop { border:2px dashed #334155; background:#0f172a; border-radius:12px; padding:16px; text-align:center; }
+    .drop p { margin:0 0 10px; font-size:13px; color:#cbd5e1; }
+    .btn-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:8px 13px; border-radius:9px; border:1px solid transparent; font-size:13px; font-weight:800; cursor:pointer; text-decoration:none; font-family:inherit; }
+    .btn-teal { background:var(--accent); color:#042f2e; }
+    .btn-amber { background:var(--amber); color:#0f172a; }
+    .btn-outline { background:#0f172a; color:#e2e8f0; border-color:var(--border); }
+    label.f { display:block; font-size:12px; font-weight:700; color:#cbd5e1; margin-top:10px; }
+    input[type="text"], select, textarea { width:100%; margin-top:4px; padding:8px 10px; background:#0f172a; color:#f8fafc; border:1px solid var(--border); border-radius:8px; font-size:13px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+    label.chk { display:flex; gap:7px; align-items:center; font-size:12.5px; color:#cbd5e1; margin-top:8px; }
+    .file-list { max-height:330px; overflow-y:auto; margin-top:10px; border:1px solid #1e293b; border-radius:10px; background:#0f172a; }
+    .file-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 10px; border-bottom:1px solid #1e293b; font-size:12.5px; }
+    .file-row:last-child { border-bottom:0; }
+    .file-left { display:flex; align-items:center; gap:8px; min-width:0; flex:1; }
+    .file-path { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family:ui-monospace,Consolas,monospace; }
+    .tok-pill { font-size:11px; font-weight:700; padding:2px 7px; border-radius:999px; background:#1e293b; color:#5eead4; white-space:nowrap; }
+    .kpi-row { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:14px; }
+    @media (max-width:680px) { .kpi-row { grid-template-columns:repeat(2,1fr); } }
+    .kpi { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px 14px; }
+    .kpi.hi { border-color:var(--accent); background:linear-gradient(135deg,#0f172a 0%,#134e4a 100%); }
+    .kpi-l { font-size:11px; text-transform:uppercase; color:#94a3b8; font-weight:700; }
+    .kpi-v { font-size:22px; font-weight:900; color:#fff; margin-top:2px; }
+    .kpi.hi .kpi-v { color:#5eead4; }
+    .kpi-s { font-size:11.5px; color:#cbd5e1; margin-top:2px; }
+    textarea.out { width:100%; min-height:360px; background:#020617; color:#e2e8f0; border:1px solid #1e293b; border-radius:10px; padding:12px; font-size:12px; line-height:1.45; }
+    .cta { background:linear-gradient(135deg,#0f172a 0%,#134e4a 100%); border:2px solid var(--amber); border-radius:14px; padding:18px 20px; margin-top:16px; }
+    .cta h3 { margin:0 0 6px; color:#fde68a; font-size:16px; }
+    .cta p { margin:0 0 12px; color:#e2e8f0; font-size:13.5px; }
+    footer { margin-top:32px; padding-top:14px; border-top:1px solid #1e293b; color:var(--muted); font-size:12.5px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    footer a { color:#5eead4; text-decoration:none; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <strong>LocalFirst Indie Studio · 21 Free Zero-Backend Tools</strong>
+      <nav>
+        <a href="https://wei1212wei.github.io/?lang=en">🏠 All 21 Free Tools</a>
+        <a href="https://wei1212wei.github.io/repo-to-prompt-local/" class="active">📦 Repo2Prompt</a>
+        <a href="https://wei1212wei.github.io/mcp-schema-builder/">🔌 MCP Builder</a>
+        <a href="https://wei1212wei.github.io/llm-token-cost-calculator/">🔢 LLM Cost</a>
+        <a href="https://wei1212wei.github.io/agents-md-generator/">🤖 AGENTS.md</a>
+      </nav>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="badge">100% Browser-Local · Zero Server Uploads · Safe for Proprietary Repos</div>
+    <h1>Repo2Prompt Local — Codebase-to-XML Prompt Packer &amp; Secret Redactor</h1>
+    <p class="sub">Select any local folder right in your browser (no CLI install, zero network uploads). Automatically skips <code>node_modules</code>, <code>.git</code>, lockfiles, and binaries, ranks files by token count, strips leaked API keys/JWTs/<code>.env</code> secrets, and packs clean XML or Markdown for Claude, ChatGPT, Gemini, and Cursor.</p>
+
+    <div class="grid">
+      <div>
+        <div class="panel">
+          <h2>1. Load Local Folder or Files (0 Uploads)</h2>
+          <div class="drop">
+            <p>All file reading &amp; redaction runs strictly inside your browser tab.</p>
+            <div class="btn-row" style="justify-content:center;">
+              <label class="btn btn-teal" for="dirInput">📂 Select Project Folder</label>
+              <label class="btn btn-outline" for="fileInput">📄 Add Files</label>
+              <button type="button" class="btn btn-outline" id="sampleBtn">Load Sample Repo</button>
+            </div>
+            <input type="file" id="dirInput" webkitdirectory directory multiple style="display:none;" />
+            <input type="file" id="fileInput" multiple style="display:none;" />
+          </div>
+          <div id="loadSummary" style="font-size:12px;color:#94a3b8;margin-top:8px;">Loaded built-in sample repo (3 files, incl. a test API key to preview redaction).</div>
+        </div>
+
+        <div class="panel">
+          <h2>2. Filter Files by Token Weight</h2>
+          <div class="btn-row" style="margin-top:0;margin-bottom:8px;">
+            <button type="button" class="btn btn-outline" id="selectAllBtn">Select All</button>
+            <button type="button" class="btn btn-outline" id="selectNoneBtn">Unselect All</button>
+          </div>
+          <div class="file-list" id="fileList"></div>
+
+          <label class="f">Output Format
+            <select id="formatSelect">
+              <option value="xml" selected>XML (&lt;codebase_context&gt; — Best for Claude &amp; Gemini)</option>
+              <option value="md">Markdown (Fenced Code Blocks)</option>
+            </select>
+          </label>
+          <label class="f">Top Instruction (optional)
+            <input type="text" id="instrInput" value="Review this codebase and answer my question below with concrete file paths and minimal diffs." />
+          </label>
+          <label class="chk"><input type="checkbox" id="redactChk" checked /> Auto-redact API keys, GitHub tokens, JWTs &amp; .env secrets</label>
+          <label class="chk"><input type="checkbox" id="treeChk" checked /> Include directory file list at top</label>
+        </div>
+      </div>
+
+      <div>
+        <div class="kpi-row">
+          <div class="kpi hi">
+            <div class="kpi-l">Packed Tokens</div>
+            <div class="kpi-v" id="kpiTokens">0</div>
+            <div class="kpi-s" id="kpiFiles">0 files selected</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-l">Secrets Redacted</div>
+            <div class="kpi-v" id="kpiRedacted" style="color:#f59e0b;">0</div>
+            <div class="kpi-s">Stripped locally in RAM</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-l">Sonnet 4 Input Cost</div>
+            <div class="kpi-v" id="kpiSonnet">$0.0000</div>
+            <div class="kpi-s">$3.00 / 1M input tokens</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-l">Gemini Flash Input</div>
+            <div class="kpi-v" id="kpiFlash">$0.0000</div>
+            <div class="kpi-s">$0.15 / 1M input tokens</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>3. Ready-to-Paste Codebase Prompt</h2>
+          <textarea class="out" id="promptOut" readonly></textarea>
+          <div class="btn-row">
+            <button type="button" class="btn btn-teal" id="copyBtn">📋 Copy Packed Prompt</button>
+            <button type="button" class="btn btn-outline" id="dlBtn">⬇️ Download File</button>
+            <span id="copyMsg" style="font-size:13px;color:#5eead4;align-self:center;"></span>
+          </div>
+        </div>
+
+        <div class="cta">
+          <h3>⚡ Level Up Your Claude Code, Cursor &amp; Chrome Debugging Workflow</h3>
+          <p>Pair this packer with our <strong>2026 AI Coding Agent Playbook &amp; 50-Prompt Vault ($3.75 w/ code LAUNCH25)</strong> (10 concise stack <code>AGENTS.md</code> templates + 50 prompts + Node.js log redactor CLI), or install our free Chrome extension <strong>FixPacket</strong> to pack browser console errors + screenshots in 1 click.</p>
+          <div class="btn-row" style="margin-top:0;">
+            <a class="btn btn-amber" href="https://weiwave3.gumroad.com/l/ai-coding-vault/LAUNCH25" target="_blank" rel="noopener">50-Prompt AI Coding Vault — $3.75 (25% Off)</a>
+            <a class="btn btn-outline" href="https://chromewebstore.google.com/detail/aeoneefmlabomggfjonapljhbljdmcfh" target="_blank" rel="noopener">📦 FixPacket Chrome Extension (Free)</a>
+            <a class="btn btn-outline" href="https://weiwave3.gumroad.com/l/zero-backend-kit/LAUNCH25" target="_blank" rel="noopener">🚀 Zero-Backend Kit — $6.75</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <span>100% Client-Side &amp; Open Source (MIT) · Skips files &gt; 512 KB and binary assets automatically; zero data leaves your browser.</span>
+      <span><a href="https://github.com/wei1212wei/repo-to-prompt-local" target="_blank" rel="noopener">GitHub Source</a> · <a href="https://wei1212wei.github.io/?lang=en">All 21 Free Tools</a></span>
+    </footer>
+  </div>
+
+  <script type="module">
+    import { shouldIgnorePath, estimateTokens, packFilesToPrompt } from './packer.js';
+
+    const $ = (id) => document.getElementById(id);
+    const MAX_FILE_BYTES = 512 * 1024;
+
+    const SAMPLE_FILES = [
+      {
+        path: 'src/server.js',
+        content: 'import http from "node:http";\n\nexport function startServer(port = 3000) {\n  const server = http.createServer((req, res) => {\n    res.writeHead(200, { "content-type": "application/json" });\n    res.end(JSON.stringify({ ok: true, path: req.url }));\n  });\n  return server.listen(port);\n}\n',
+        included: true
+      },
+      {
+        path: '.env.local',
+        content: 'PORT=3000\nOPENAI_API_KEY=sk-proj-demo1234567890abcdef999\nDATABASE_URL=postgres://admin:supersecretpass@localhost:5432/app\n',
+        included: true
+      },
+      {
+        path: 'AGENTS.md',
+        content: '# Repo Guardrails\n- Node 24 ES modules, zero runtime dependencies.\n- Run `node --test` after every edit.\n- Never log or commit secrets.\n',
+        included: true
+      }
+    ];
+
+    let loadedFiles = SAMPLE_FILES.map((f) => ({ ...f, tokens: estimateTokens(f.content) }));
+
+    function renderFileList() {
+      const box = $('fileList');
+      box.replaceChildren();
+      // Sort descending by token weight so heaviest files show at the top
+      const sorted = [...loadedFiles].sort((a, b) => b.tokens - a.tokens);
+      if (sorted.length === 0) {
+        const empty = document.createElement('div');
+        empty.style.cssText = 'padding:12px;font-size:12.5px;color:#94a3b8;';
+        empty.textContent = 'No text files loaded yet. Pick a folder or load the sample repo.';
+        box.appendChild(empty);
+        return;
+      }
+      sorted.forEach((f) => {
+        const row = document.createElement('label');
+        row.className = 'file-row';
+
+        const left = document.createElement('span');
+        left.className = 'file-left';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = f.included;
+        cb.addEventListener('change', () => {
+          f.included = cb.checked;
+          renderPacked();
+        });
+        const pathSpan = document.createElement('span');
+        pathSpan.className = 'file-path';
+        pathSpan.textContent = f.path;
+        pathSpan.title = f.path;
+        left.append(cb, pathSpan);
+
+        const pill = document.createElement('span');
+        pill.className = 'tok-pill';
+        pill.textContent = `${f.tokens.toLocaleString()} tok`;
+
+        row.append(left, pill);
+        box.appendChild(row);
+      });
+    }
+
+    function renderPacked() {
+      const res = packFilesToPrompt(loadedFiles, {
+        format: $('formatSelect').value,
+        enableRedaction: $('redactChk').checked,
+        includeTree: $('treeChk').checked,
+        instruction: $('instrInput').value
+      });
+      $('kpiTokens').textContent = res.totalTokens.toLocaleString();
+      $('kpiFiles').textContent = `${res.fileCount} / ${loadedFiles.length} files selected`;
+      $('kpiRedacted').textContent = String(res.totalRedactions);
+      $('kpiSonnet').textContent = `$${res.sonnetInputCostUsd.toFixed(4)}`;
+      $('kpiFlash').textContent = `$${res.flashInputCostUsd.toFixed(4)}`;
+      $('promptOut').value = res.output;
+    }
+
+    async function ingestFileList(fileList, append = false) {
+      const incoming = [];
+      let skipped = 0;
+      for (const file of Array.from(fileList || [])) {
+        const relPath = file.webkitRelativePath || file.name;
+        if (shouldIgnorePath(relPath) || file.size > MAX_FILE_BYTES) {
+          skipped++;
+          continue;
+        }
+        try {
+          const text = await file.text();
+          // Skip null-byte binary files even if extension was unknown
+          if (text.includes('\u0000')) { skipped++; continue; }
+          incoming.push({ path: relPath, content: text, tokens: estimateTokens(text), included: true });
+        } catch {
+          skipped++;
+        }
+      }
+      loadedFiles = append ? [...loadedFiles, ...incoming] : incoming;
+      $('loadSummary').textContent = `Loaded ${incoming.length} text files locally (auto-skipped ${skipped} ignored/binary/oversized files).`;
+      renderFileList();
+      renderPacked();
+    }
+
+    $('dirInput').addEventListener('change', (e) => ingestFileList(e.target.files, false));
+    $('fileInput').addEventListener('change', (e) => ingestFileList(e.target.files, true));
+    $('sampleBtn').addEventListener('click', () => {
+      loadedFiles = SAMPLE_FILES.map((f) => ({ ...f, tokens: estimateTokens(f.content) }));
+      $('loadSummary').textContent = 'Loaded built-in sample repo (3 files, incl. a test API key to preview redaction).';
+      renderFileList();
+      renderPacked();
+    });
+    $('selectAllBtn').addEventListener('click', () => { loadedFiles.forEach((f) => { f.included = true; }); renderFileList(); renderPacked(); });
+    $('selectNoneBtn').addEventListener('click', () => { loadedFiles.forEach((f) => { f.included = false; }); renderFileList(); renderPacked(); });
+    ['formatSelect', 'instrInput', 'redactChk', 'treeChk'].forEach((id) => {
+      $(id).addEventListener(id === 'instrInput' ? 'input' : 'change', renderPacked);
+    });
+
+    $('copyBtn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText($('promptOut').value);
+        $('copyMsg').textContent = 'Copied packed prompt to clipboard!';
+      } catch {
+        $('promptOut').select();
+        document.execCommand('copy');
+        $('copyMsg').textContent = 'Copied!';
+      }
+      setTimeout(() => { $('copyMsg').textContent = ''; }, 2400);
+    });
+
+    $('dlBtn').addEventListener('click', () => {
+      const isXml = $('formatSelect').value === 'xml';
+      const blob = new Blob([$('promptOut').value], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = isXml ? 'codebase-context.xml' : 'codebase-context.md';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    renderFileList();
+    renderPacked();
+  </script>
+</body>
+</html>
